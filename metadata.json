@@ -1,0 +1,5 @@
+{
+  "name": "Happihub",
+  "description": "An application to aggregate and manage announcements from various websites in one place. It features URL registration, content crawling, deadline management with a calendar, and a personal to-do list.",
+  "requestFramePermissions": []
+}
