@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Site, Announcement, CalendarEvent, Todo, Page, Expense, ExpenseCategory } from './types';
 import { getSites, saveSites, getAnnouncements, saveAnnouncements, getTodos, saveTodos, getCalendarEvents, saveCalendarEvents, getExpenses, saveExpenses } from './services/storageService';
-import { crawlUrlForAnnouncements, extractDeadline, getSiteName } from './services/geminiService';
+import { crawlUrlForAnnouncements, extractDeadline, getSiteName } from './services/apiService';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import AnnouncementList from './components/AnnouncementList';
@@ -14,6 +14,8 @@ import BottomNav from './components/BottomNav';
 import SiteListPage from './components/SiteListPage';
 import DayDetailModal from './components/DayDetailModal';
 import { formatDate } from './utils';
+
+const DEADLINE_HINT_PATTERN = /(\uB9C8\uAC10|\uAE30\uD55C|\uC81C\uCD9C|\uC2E0\uCCAD|\uC811\uC218|due|deadline|20\d{2}\s*[-./]?\s*\d{1,2})/i;
 
 const App: React.FC = () => {
     const [sites, setSites] = useState<Site[]>([]);
@@ -73,7 +75,7 @@ const App: React.FC = () => {
         let updatedCalendarEvents = [...getCalendarEvents()];
 
         for (const ann of newAnnouncements) {
-             if (ann.content.includes("신청기한") || ann.title.includes("신청기한")) {
+             if (DEADLINE_HINT_PATTERN.test(`${ann.title} ${ann.content}`)) {
                 const deadline = await extractDeadline(`${ann.title}\n${ann.content}`);
                 if (deadline) {
                     ann.deadline = deadline;
